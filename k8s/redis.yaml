@@ -1,70 +1,40 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: api
+  name: redis
   labels:
-    app: api
+    app: redis
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
-      app: api
+      app: redis
   template:
     metadata:
       labels:
-        app: api
+        app: redis
     spec:
       containers:
-        - name: api
-          image: ghcr.io/playblues/ai-hub-platfrom/api:latest
-          imagePullPolicy: IfNotPresent
+        - name: redis
+          image: redis:7-alpine
           ports:
-            - containerPort: 8080
-          env:
-            - name: PORT
-              value: "8080"
-            - name: REDIS_ADDR
-              value: "redis:6379"
-            - name: POSTGRES_HOST
-              value: "postgres"
-            - name: POSTGRES_PORT
-              value: "5432"
-            - name: POSTGRES_USER
-              value: "postgres"
-            - name: POSTGRES_PASSWORD
-              value: "postgres_password"
-            - name: POSTGRES_DB
-              value: "ai_platform"
-            - name: POSTGRES_SSLMODE
-              value: "disable"
-          livenessProbe:
-            httpGet:
-              path: /healthz
-              port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 5
-          readinessProbe:
-            httpGet:
-              path: /healthz
-              port: 8080
-            initialDelaySeconds: 2
-            periodSeconds: 3
+            - containerPort: 6379
           resources:
             requests:
               cpu: "50m"
-              memory: "32Mi"
-            limits:
-              cpu: "200m"
               memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: api
+  name: redis
 spec:
   selector:
-    app: api
+    app: redis
   ports:
-    - port: 8080
-      targetPort: 8080
+    - port: 6379
+      targetPort: 6379
   type: ClusterIP
